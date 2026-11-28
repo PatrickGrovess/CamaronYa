@@ -1,0 +1,3 @@
+export const currency = (value: string | number) => new Intl.NumberFormat('es-PA', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value))
+export const dateShort = (value?: string | null) => value ? new Intl.DateTimeFormat('es-PA', { dateStyle: 'medium', timeZone: 'America/Panama' }).format(new Date(`${value.slice(0, 10)}T12:00:00-05:00`)) : 'Por coordinar'
+export const statusLabel = (value: string) => ({ open: 'Disponible', assigned: 'Asignado', in_progress: 'En curso', awaiting_confirmation: 'Por confirmar', completed: 'Completado', cancelled: 'Cancelado', pending: 'Pendiente', accepted: 'Aceptada', rejected: 'Rechazada', withdrawn: 'Retirada', active: 'Activa', suspended: 'Suspendida', simulated: 'Simulado' }[value] ?? value)
