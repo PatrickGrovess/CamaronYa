@@ -1,0 +1,8 @@
+export type Role = 'admin' | 'client' | 'worker'
+export type User = { id: number; name: string; email?: string; phone?: string | null; role: Role; status: 'active' | 'suspended' }
+export type Category = { id: number; name: string; slug: string; description?: string; icon: string; is_active?: boolean; offers_count?: number }
+export type Worker = { id: number; user_id: number; name: string; category: Category | null; biography?: string | null; experience_years: number; province?: string | null; location?: string | null; hourly_rate?: string | null; is_verified: boolean; availability: boolean; average_rating: number; reviews_count: number }
+export type Offer = { id: number; title: string; description: string; province: string; location: string; budget: string; scheduled_date: string; requirements?: string | null; status: string; category?: Category; client?: { id: number; name: string }; applications_count?: number; contract?: { id: number; status: string } }
+export type Application = { id: number; message: string; status: string; created_at: string; offer?: Offer; worker?: { id: number; name: string; profile?: Worker | null } }
+export type Contract = { id: number; status: string; agreed_amount: string; completed_at?: string | null; offer?: Offer; client?: { id: number; name: string }; worker?: { id: number; name: string; profile?: Worker | null }; payment?: { amount: string; client_fee: string; worker_fee: string; platform_commission: string; worker_amount: string; status: string; mode: string } | null; review?: { rating: number; comment?: string } | null }
+export type Page<T> = { data: T[]; meta?: { current_page: number; last_page: number; total: number } }

@@ -1,0 +1,64 @@
+name: camaron-ya
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: camaron_ya
+      MYSQL_USER: camaron
+      MYSQL_PASSWORD: camaron_local
+      MYSQL_ROOT_PASSWORD: root_local
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [camaron]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Camarón Ya"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      APP_TIMEZONE: America/Panama
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: camaron_ya
+      DB_USERNAME: camaron
+      DB_PASSWORD: camaron_local
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: 120
+      SESSION_SECURE_COOKIE: "false"
+      SESSION_SAME_SITE: lax
+      SANCTUM_STATEFUL_DOMAINS: localhost:5173,127.0.0.1:5173,localhost:8000,127.0.0.1:8000
+      FRONTEND_URL: http://localhost:5173
+      SEED_DEMO: "true"
+    ports:
+      - "8000:80"
+    volumes:
+      - app-secrets:/var/www/secrets
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [camaron]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+volumes:
+  mysql-data:
+  app-secrets:
+networks:
+  camaron:
+    driver: bridge
